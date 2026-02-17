@@ -1,0 +1,10 @@
+# Binaries
+main
+*.exe
+*.out
+
+# Go build cache
+/vendor/
+
+# VS Code
+.vscode/
