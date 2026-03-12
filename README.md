@@ -12,8 +12,8 @@ Learn Go by building real programs, practicing core concepts, and progressively 
 |-------|--------|--------|
 | 1 | Variables, Types, Functions | ✅ Done |
 | 2 | Arrays, Slices, Maps | ✅ Done |
-| 3 | Structs & Methods | 🔄 Up next |
-| 4 | Interfaces | ⬜ Pending |
+| 3 | Structs & Methods | ✅ Done |
+| 4 | Interfaces | 🔄 Up next |
 | 5 | Error Handling | ⬜ Pending |
 | 6 | Goroutines & Concurrency | ⬜ Pending |
 | 7 | Packages & Modules | ⬜ Pending |

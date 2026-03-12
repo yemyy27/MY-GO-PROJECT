@@ -64,8 +64,51 @@ if age >= 18 {
 
 ---
 
-## Up Next: Stage 3 — Structs & Methods
+## Stage 3: Structs & Methods
 
-- Define custom types with `struct`
-- Attach behavior with methods
-- Understand value vs pointer receivers
+### Structs — custom data types
+```go
+type Contact struct {
+    Name  string
+    Phone string
+    Email string
+}
+
+// Create one
+c := Contact{Name: "Kareem", Phone: "555-0101", Email: "k@example.com"}
+```
+
+### Methods
+```go
+// Value receiver — read only, works on a copy
+func (cb ContactBook) List() { ... }
+
+// Pointer receiver — modifies the original, use when changing data
+func (cb *ContactBook) Add(name, phone, email string) { ... }
+```
+**Rule of thumb:** if the method changes the struct, use `*` (pointer receiver).
+
+### Multiple return values — the "found or not" pattern
+```go
+func (cb ContactBook) Find(name string) (Contact, bool) {
+    // returns the item AND whether it was found
+}
+
+if contact, found := book.Find("Aisha"); found {
+    fmt.Println(contact.Phone)
+}
+```
+
+### Slice tricks — deleting an element by index
+```go
+// Remove element at index i
+slice = append(slice[:i], slice[i+1:]...)
+```
+
+---
+
+## Up Next: Stage 4 — Interfaces
+
+- Define behavior contracts with `interface`
+- Write functions that work with any type that satisfies an interface
+- Understand how Go does polymorphism without inheritance

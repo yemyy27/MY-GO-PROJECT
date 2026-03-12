@@ -1,84 +1,124 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
+
+// ── STRUCTS ──────────────────────────────────────────────────────────────────
+
+// Contact is a custom type that groups related data together.
+// Think of it like a blueprint for a single contact card.
+type Contact struct {
+	Name  string
+	Phone string
+	Email string
+}
+
+// ContactBook holds a slice (list) of contacts.
+// This is our "database" — it lives in memory while the program runs.
+type ContactBook struct {
+	Contacts []Contact
+}
+
+// ── METHODS ──────────────────────────────────────────────────────────────────
+
+// Add appends a new contact to the book.
+// Note the *ContactBook (pointer receiver) — this means we're modifying
+// the actual book, not a copy of it. Without *, changes wouldn't stick!
+func (cb *ContactBook) Add(name, phone, email string) {
+	newContact := Contact{
+		Name:  name,
+		Phone: phone,
+		Email: email,
+	}
+	cb.Contacts = append(cb.Contacts, newContact)
+	fmt.Printf("✔  Added contact: %s\n", name)
+}
+
+// List prints all contacts in the book.
+// Value receiver (no *) — we're only reading, not changing anything.
+func (cb ContactBook) List() {
+	if len(cb.Contacts) == 0 {
+		fmt.Println("  (No contacts yet)")
+		return
+	}
+	for i, c := range cb.Contacts {
+		fmt.Printf("  %d. %-15s  📞 %-15s  ✉  %s\n", i+1, c.Name, c.Phone, c.Email)
+	}
+}
+
+// Find searches for a contact by name (case-insensitive).
+// Returns the contact and a bool — a common Go pattern for "found or not".
+func (cb ContactBook) Find(name string) (Contact, bool) {
+	for _, c := range cb.Contacts {
+		if strings.EqualFold(c.Name, name) {
+			return c, true
+		}
+	}
+	return Contact{}, false
+}
+
+// Delete removes a contact by name.
+// Uses a pointer receiver because we're modifying the slice.
+func (cb *ContactBook) Delete(name string) {
+	for i, c := range cb.Contacts {
+		if strings.EqualFold(c.Name, name) {
+			// Rebuild the slice without the deleted contact
+			cb.Contacts = append(cb.Contacts[:i], cb.Contacts[i+1:]...)
+			fmt.Printf("✔  Deleted contact: %s\n", name)
+			return
+		}
+	}
+	fmt.Printf("  Contact \"%s\" not found.\n", name)
+}
+
+// ── MAIN ─────────────────────────────────────────────────────────────────────
 
 func main() {
-	name := "Kareem"
-	fmt.Println("====== Welcome to Go! ======")
-	fmt.Println("Hello,", name)
+	fmt.Println("====== Mini Contact Book ======")
 	fmt.Println()
 
-	// Math Operations
-	fmt.Println("--- Math Operations ---")
-	sum := add(3, 5)
-	fmt.Printf("3 + 5 = %d\n", sum)
+	// Create a new empty ContactBook (struct literal)
+	book := ContactBook{}
 
-	diff := subtract(10, 3)
-	fmt.Printf("10 - 3 = %d\n", diff)
-
-	product := multiply(4, 7)
-	fmt.Printf("4 × 7 = %d\n", product)
-
-	quotient := divide(20, 4)
-	fmt.Printf("20 ÷ 4 = %d\n", quotient)
+	// ── Add contacts ──
+	fmt.Println("--- Adding Contacts ---")
+	book.Add("Kareem", "555-0101", "kareem@example.com")
+	book.Add("Ibrahim",  "555-0202", "ibrahim@example.com")
+	book.Add("Adekunle", "555-0303", "adekunle@example.com")
 	fmt.Println()
 
-	// Arrays and Loops
-	fmt.Println("--- Arrays and Loops ---")
-	numbers := []int{1, 2, 3, 4, 5}
-	fmt.Print("Numbers: ")
-	for _, num := range numbers {
-		fmt.Printf("%d ", num)
-	}
-	fmt.Println()
+	// ── List all contacts ──
+	fmt.Println("--- All Contacts ---")
+	book.List()
 	fmt.Println()
 
-	// String Operations
-	fmt.Println("--- String Operations ---")
-	greeting := "Go is awesome!"
-	fmt.Printf("Original: %s\n", greeting)
-	fmt.Printf("Length: %d characters\n", len(greeting))
-	fmt.Println()
-
-	// Conditional Logic
-	fmt.Println("--- Conditional Logic ---")
-	age := 25
-	if age >= 18 {
-		fmt.Printf("%s is an adult (age: %d)\n", name, age)
+	// ── Find a contact ──
+	fmt.Println("--- Finding \"Ibrahim\" ---")
+	if contact, found := book.Find("Ibrahim"); found {
+		fmt.Printf("  Found! Phone: %s  Email: %s\n", contact.Phone, contact.Email)
+	} else {
+		fmt.Println("  Contact not found.")
 	}
 	fmt.Println()
 
-	// Map Example
-	fmt.Println("--- Maps (Key-Value) ---")
-	skills := map[string]string{
-		"Language": "Go",
-		"Status":   "Learning",
-		"Level":    "Beginner",
-	}
-	for key, value := range skills {
-		fmt.Printf("%s: %s\n", key, value)
+	// ── Search for someone who doesn't exist ──
+	fmt.Println("--- Finding \"Ghost\" ---")
+	if _, found := book.Find("Ghost"); !found {
+		fmt.Println("  Contact not found.")
 	}
 	fmt.Println()
 
-	fmt.Println("====== Program Complete! ======")
-}
+	// ── Delete a contact ──
+	fmt.Println("--- Deleting \"Adekunle\" ---")
+	book.Delete("Adekunle")
+	fmt.Println()
 
-func add(a, b int) int {
-	return a + b
-}
+	// ── List again to confirm deletion ──
+	fmt.Println("--- Contacts After Deletion ---")
+	book.List()
+	fmt.Println()
 
-func subtract(a, b int) int {
-	return a - b
-}
-
-func multiply(a, b int) int {
-	return a * b
-}
-
-func divide(a, b int) int {
-	if b == 0 {
-		fmt.Println("Error: Division by zero!")
-		return 0
-	}
-	return a / b
+	fmt.Println("====== Done! ======")
 }
